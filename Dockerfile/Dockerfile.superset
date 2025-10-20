@@ -1,0 +1,18 @@
+ARG TAG=4.0.2
+
+FROM apache/superset:${TAG}
+
+USER root
+
+COPY ./requirements.txt /app/
+
+RUN pip install --upgrade pip && \
+    pip install -r /app/requirements.txt
+
+
+RUN touch /etc/ssl/certs/trino-ca.crt
+COPY ./ca.crt /etc/ssl/certs/trino-ca.crt
+RUN cp /etc/ssl/certs/trino-ca.crt /usr/local/share/ca-certificates/trino-local.crt
+RUN update-ca-certificates
+
+USER superset
